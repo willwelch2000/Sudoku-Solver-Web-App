@@ -1,0 +1,61 @@
+﻿@page "/Sudoku"
+@rendermode InteractiveServer
+@using SudokuSolverWebApp.Models
+
+<h1>Sudoku</h1>
+
+<div class="container ms-0" style="max-width: 30rem;">
+    <div class="row py-3">
+        <div class="col-3">
+            <button type="button" class="btn btn-primary" @onclick="Solve">Solve</button>
+        </div>
+    </div>
+
+    @for (int i = 0; i < 9; i++)
+    {
+        <div class="row g-0">
+            @for (int j = 0; j < 9; j++)
+            {
+                <div class="col @GetBorderClass(i, j)">
+                    <input class="form-control shadow-none" @bind="model[i,j]" />
+                </div>    
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private SudokuPuzzleViewModel model = new();
+
+    private string GetBorderClass(int row, int col)
+    {
+        bool active = false;
+        string borderClass = "";
+        if (col % 3 == 0)
+        {
+            borderClass += " border-start";
+            active = true;
+        }
+        else if (col == 8)
+        {
+            borderClass += " border-end";
+            active = true;
+        }
+        if (row % 3 == 0)
+        {
+            borderClass += " border-top";
+            active = true;
+        }
+        else if (row == 8)
+        {
+            borderClass += " border-bottom";
+            active = true;
+        }
+        return borderClass + (active ? " border-3" : "");
+    }
+
+    private void Solve()
+    {
+        
+    }
+}
