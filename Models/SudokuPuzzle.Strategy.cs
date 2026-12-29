@@ -53,23 +53,35 @@ public partial class SudokuPuzzle
             // Pick first empty cell
             (int row, int column, _) = Puzzle.AllCellValues.First(cv => cv.value is null);
             int[] allowedValuesAtCell = [.. GetAllowedValuesAtCell(row, column)];
+            // Pick randomly from allowed values at the cell
             return new(row, column, allowedValuesAtCell[random.NextInt64(0, allowedValuesAtCell.Length)]);
         }
 
         // TODO maybe make guess type
-        public void RemoveOption(int row, int column, int value)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="row"></param>
+        /// <param name="column"></param>
+        /// <param name="value"></param>
+        /// <returns>True if option was there previously</returns>
+        public bool RemoveOption(int row, int column, int value)
         {
             if (allowedValues.TryGetValue((row, column), out int bitmap))
             {
                 int newMask = everyNumberAllowedBitMap - GetBitMapValue(value);
-                allowedValues[(row, column)] = bitmap & newMask;
+                int newBitmap = bitmap & newMask;
+                allowedValues[(row, column)] = newBitmap;
+                return bitmap != newBitmap;
             }
-            else if (Puzzle[row, column] != value)
+            else
                 throw new Exception($"Tried to remove allowed value from cell without entry in {nameof(allowedValues)} dictionary");
         }
 
-        // TODO change slightly to get rid of unnecessary dictionary values (puzzle has cells filled in)--maybe in constructor
-        public SudokuSolvingState Clone() => new(Puzzle.Clone(), new(allowedValues));
+        // Gets rid of unnecessary dictionary values (where the puzzle has the cell filled in)
+        public SudokuSolvingState Clone() => new(Puzzle.Clone(), 
+                AllCells.Where(rc => Puzzle[rc.row, rc.column] is null)
+                .Select(rc => (rc, allowedValues[rc])).ToDictionary());
 
         /// <summary>
         /// Ensures that the original <see cref="Puzzle"/> object matches the copied version
@@ -99,7 +111,10 @@ public partial class SudokuPuzzle
     /// <param name="state"></param>
     /// <returns>True if state changed during execution</returns>
     private delegate bool Strategy(SudokuSolvingState state);
-    private static readonly Strategy[] strategies = [];
+    private static readonly Strategy[] strategies = [
+        EliminateOptionsSimple,
+        CheckOnlyOneOption,
+    ];
 
     public bool Solve()
     {
@@ -117,10 +132,8 @@ public partial class SudokuPuzzle
         {
             stateChanged = false;
             foreach (Strategy strategy in strategies)
-            {
-                bool strategyChangedState = strategy(state);
-                stateChanged = stateChanged || strategyChangedState;
-            }
+                if (strategy(state))
+                    stateChanged = true;
         }
 
         if (state.Puzzle.IsComplete())
@@ -138,5 +151,37 @@ public partial class SudokuPuzzle
             state.RemoveOption(guess.Row, guess.Column, guess.Value);
         }
         return false;
+    }
+
+    private static bool EliminateOptionsSimple(SudokuSolvingState state)
+    {
+        bool changed = false;
+        foreach ((int row, int col)[] group in AllGroups)
+        {
+            int[] allNumbers = [.. group.Select(rc => state.Puzzle[rc.row, rc.col]).OfType<int>().Distinct()];
+            foreach ((int row, int col) in group.Where(rc => state.Puzzle[rc.row, rc.col] is null))
+                foreach (int numberToEliminate in allNumbers)
+                    if (state.RemoveOption(row, col, numberToEliminate))
+                        changed = true;
+        }
+        return changed;
+    }
+
+    private static bool CheckOnlyOneOption(SudokuSolvingState state)
+    {
+        bool changed = false;
+        foreach ((int row, int col, int? val) in state.Puzzle.AllCellValues)
+        {
+            if (val is not null)
+                continue;
+            switch (state.GetAllowedValuesAtCell(row, col).ToArray())
+            {
+                case [int singleVal]:
+                    changed = true;
+                    state.Puzzle[row, col] = singleVal;
+                    break;
+            }
+        }
+        return changed;
     }
 }
