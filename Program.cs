@@ -1,10 +1,12 @@
 using SudokuSolverWebApp.Components;
+using SudokuSolverWebApp.Logic;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddScoped<ISudokuSolver, SudokuSolver>();
 
 var app = builder.Build();
 

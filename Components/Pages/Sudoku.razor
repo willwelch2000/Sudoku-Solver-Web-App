@@ -1,6 +1,8 @@
 ﻿@page "/Sudoku"
 @rendermode InteractiveServer
+@using SudokuSolverWebApp.Logic
 @using SudokuSolverWebApp.Models
+@inject ISudokuSolver solver
 
 <h1>Sudoku</h1>
 
@@ -26,7 +28,10 @@
 </div>
 
 @code {
-    private SudokuPuzzle model = new();
+    @* private SudokuPuzzle model = new(); *@
+    private SudokuPuzzle model = SudokuPuzzle.FromString("9  5 8  7" + " 8 3 29 5" + " 54    8 " + 
+        " 7 68  32" + "1    4  8" + "5  219 6 " + 
+        "   9 6  1" + "726  1 4 " + "  147  56");
 
     private string GetBorderClass(int row, int col)
     {
@@ -57,7 +62,7 @@
 
     private void TrySolve()
     {
-        if (!model.Solve())
+        if (!solver.Solve(model))
         {
             // TODO do something to alert user
         }
