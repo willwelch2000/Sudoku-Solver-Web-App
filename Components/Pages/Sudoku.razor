@@ -33,7 +33,7 @@
             {
                 int row = i, col = j;
                 <div class="col @GetBorderClass(row, col)">
-                    <input type="number" class="form-control shadow-none" min="1" max="9" @bind="puzzle[row, col]" />
+                    <input type="number" class="form-control shadow-none" min="1" max="9" @bind-value:set="(val) => SetCell(row, col, val)" @bind-value:get="puzzle[row, col]" />
                 </div>    
             }
         </div>
@@ -87,5 +87,14 @@
     {
         ClearBoard();
         TrySolve();
+    }
+
+    private void SetCell(int row, int column, int? value)
+    {
+        try
+        {
+            puzzle[row, column] = value;
+        }
+        catch {}
     }
 }
