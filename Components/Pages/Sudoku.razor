@@ -9,7 +9,7 @@
 <div class="container ms-0" style="max-width: 30rem;">
     <div class="row py-3">
         <div class="col-3">
-            <button type="button" class="btn btn-primary" @onclick="TrySolve">Solve</button>
+            <button type="button" class="btn btn-primary" @onclick="TrySolve" disabled="@cannotSolve">Solve</button>
         </div>
         <div class="col-3">
             <button type="button" class="btn btn-secondary" @onclick="ClearBoard">Clear</button>
@@ -19,10 +19,10 @@
         </div>
     </div>
 
-    @if (failedToSolve)
+    @if (cannotSolve)
     {
         <div class="alert alert-danger col-12" role="alert">
-            <p>Unable to solve Sudoku puzzle.</p>
+            <p>Invalid puzzle</p>
         </div>
     }
 
@@ -47,7 +47,7 @@
     @* private SudokuPuzzle puzzle = SudokuPuzzle.FromString("9  5 8  7" + " 8 3 29 5" + " 54    8 " +
         " 7 68  32" + "1    4  8" + "5  219 6 " + 
         "   9 6  1" + "726  1 4 " + "  147  56"); *@
-    private bool failedToSolve = false;
+    private bool cannotSolve = false;
 
     private string GetBorderClass(int row, int col)
     {
@@ -76,11 +76,11 @@
         return borderClass + (active ? " border-3" : "");
     }
 
-    private void TrySolve() => failedToSolve = !solver.Solve(puzzle);
+    private void TrySolve() => cannotSolve = !solver.Solve(puzzle);
 
     private void ClearBoard()
     {
-        failedToSolve = false;
+        cannotSolve = false;
         foreach ((int row, int col) in SudokuPuzzle.AllCells)
             puzzle[row, col] = null;
     }
@@ -100,5 +100,6 @@
         }
         else if (int.TryParse(args.Key, out int parsed) && parsed >= 1 && parsed <= 9)
             puzzle[row, column] = parsed;
+        cannotSolve = !puzzle.IsValid();
     }
 }
