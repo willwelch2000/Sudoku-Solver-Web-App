@@ -14,6 +14,9 @@ public partial class SudokuSolver : ISudokuSolver
 
     private static bool RecurseSolve(SudokuSolvingState state)
     {
+        if (!state.IsValid())
+            return false;
+
         // Apply strategies until no change
         bool stateChanged = true;
         while (stateChanged)

@@ -73,7 +73,7 @@ public partial class SudokuPuzzle
     /// Checks that the puzzle is not obviously invalid--no group has duplicate numbers
     /// </summary>
     /// <returns>True if valid, false otherwise</returns>
-    public bool IsValid() => AllGroups.Any(group => 
+    public bool IsValid() => AllGroups.All(group => 
         group.Select(cell => this[cell.row, cell.column]).OfType<int>()
             .GroupBy(val => val).Select(x => x.Count()).DefaultIfEmpty(0).Max() <= 1);
 

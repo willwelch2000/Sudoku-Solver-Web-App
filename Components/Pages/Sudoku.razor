@@ -11,7 +11,20 @@
         <div class="col-3">
             <button type="button" class="btn btn-primary" @onclick="TrySolve">Solve</button>
         </div>
+        <div class="col-3">
+            <button type="button" class="btn btn-secondary" @onclick="ClearBoard">Clear</button>
+        </div>
+        <div class="col-3">
+            <button type="button" class="btn btn-info" @onclick="RandomizeBoard">Randomize</button>
+        </div>
     </div>
+
+    @if (failedToSolve)
+    {
+        <div class="alert alert-danger col-12" role="alert">
+            <p>Unable to solve Sudoku puzzle.</p>
+        </div>
+    }
 
     @for (int i = 0; i < 9; i++)
     {
@@ -20,7 +33,7 @@
             {
                 int row = i, col = j;
                 <div class="col @GetBorderClass(row, col)">
-                    <input type="number" class="form-control shadow-none" min="1" max="9" @bind="model[row, col]" />
+                    <input type="number" class="form-control shadow-none" min="1" max="9" @bind="puzzle[row, col]" />
                 </div>    
             }
         </div>
@@ -28,10 +41,11 @@
 </div>
 
 @code {
-    @* private SudokuPuzzle model = new(); *@
-    private SudokuPuzzle model = SudokuPuzzle.FromString("9  5 8  7" + " 8 3 29 5" + " 54    8 " + 
+    private SudokuPuzzle puzzle = new();
+    @* private SudokuPuzzle model = SudokuPuzzle.FromString("9  5 8  7" + " 8 3 29 5" + " 54    8 " +
         " 7 68  32" + "1    4  8" + "5  219 6 " + 
-        "   9 6  1" + "726  1 4 " + "  147  56");
+        "   9 6  1" + "726  1 4 " + "  147  56"); *@
+    private bool failedToSolve = false;
 
     private string GetBorderClass(int row, int col)
     {
@@ -60,11 +74,18 @@
         return borderClass + (active ? " border-3" : "");
     }
 
-    private void TrySolve()
+    private void TrySolve() => failedToSolve = !solver.Solve(puzzle);
+
+    private void ClearBoard()
     {
-        if (!solver.Solve(model))
-        {
-            // TODO do something to alert user
-        }
+        failedToSolve = false;
+        foreach ((int row, int col) in SudokuPuzzle.AllCells)
+            puzzle[row, col] = null;
+    }
+
+    private void RandomizeBoard()
+    {
+        ClearBoard();
+        TrySolve();
     }
 }
