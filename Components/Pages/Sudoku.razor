@@ -33,7 +33,9 @@
             {
                 int row = i, col = j;
                 <div class="col @GetBorderClass(row, col)">
-                    <input type="number" class="form-control shadow-none" min="1" max="9" @bind-value:set="(val) => SetCell(row, col, val)" @bind-value:get="puzzle[row, col]" />
+                    <input class="form-control shadow-none" value=@puzzle[row, col] 
+                    @onkeydown="args => SetCell(row, col, args)"
+                    @onkeydown:preventDefault/>
                 </div>    
             }
         </div>
@@ -42,7 +44,7 @@
 
 @code {
     private SudokuPuzzle puzzle = new();
-    @* private SudokuPuzzle model = SudokuPuzzle.FromString("9  5 8  7" + " 8 3 29 5" + " 54    8 " +
+    @* private SudokuPuzzle puzzle = SudokuPuzzle.FromString("9  5 8  7" + " 8 3 29 5" + " 54    8 " +
         " 7 68  32" + "1    4  8" + "5  219 6 " + 
         "   9 6  1" + "726  1 4 " + "  147  56"); *@
     private bool failedToSolve = false;
@@ -89,12 +91,14 @@
         TrySolve();
     }
 
-    private void SetCell(int row, int column, int? value)
+    private void SetCell(int row, int column, KeyboardEventArgs args)
     {
-        try
+        if (puzzle[row, column] is not null)
         {
-            puzzle[row, column] = value;
+            if (args.Key == "Backspace")
+                puzzle[row, column] = null;
         }
-        catch {}
+        else if (int.TryParse(args.Key, out int parsed) && parsed >= 1 && parsed <= 9)
+            puzzle[row, column] = parsed;
     }
 }
