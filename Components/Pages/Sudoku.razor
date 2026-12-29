@@ -33,9 +33,8 @@
             {
                 int row = i, col = j;
                 <div class="col @GetBorderClass(row, col)">
-                    <input class="form-control shadow-none" value=@puzzle[row, col] 
-                    @onkeydown="args => SetCell(row, col, args)"
-                    @onkeydown:preventDefault/>
+                    <input @ref="inputCells[9*row + col]" class="form-control shadow-none" value=@puzzle[row, col] 
+                    @onkeydown="args => CellKeyDown(row, col, args)" @onkeydown:preventDefault/>
                 </div>    
             }
         </div>
@@ -48,6 +47,7 @@
         " 7 68  32" + "1    4  8" + "5  219 6 " + 
         "   9 6  1" + "726  1 4 " + "  147  56"); *@
     private bool cannotSolve = false;
+    private ElementReference[] inputCells = new ElementReference[81];
 
     private string GetBorderClass(int row, int col)
     {
@@ -91,8 +91,14 @@
         TrySolve();
     }
 
-    private void SetCell(int row, int column, KeyboardEventArgs args)
+    private async Task CellKeyDown(int row, int column, KeyboardEventArgs args)
     {
+        if (args.Key == "Tab")
+        {
+            await inputCells[(9*row + column + 1) % 81].FocusAsync();
+            return;
+        }
+
         if (puzzle[row, column] is not null)
         {
             if (args.Key == "Backspace")
