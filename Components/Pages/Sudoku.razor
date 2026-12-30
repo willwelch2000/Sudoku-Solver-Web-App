@@ -95,7 +95,8 @@
     {
         if (args.Key == "Tab")
         {
-            await inputCells[(9*row + column + 1) % 81].FocusAsync();
+            int newFocus = ((9*row + column) + (args.ShiftKey ? -1 : 1) + 81) % 81;
+            await inputCells[newFocus].FocusAsync();
             return;
         }
 

@@ -8,9 +8,10 @@ namespace SudokuSolverWebApp.Logic;
 public interface ISudokuSolver
 {
     /// <summary>
-    /// Attempts to solve the given puzzle
+    /// Attempts to solve the given puzzle. Only changes the passed-in
+    /// puzzle object if it can be fully solved.
     /// </summary>
-    /// <param name="puzzle"></param>
+    /// <param name="puzzle">Input puzzle to solve</param>
     /// <returns>True if completed successfully, false otherwise</returns>
     public bool Solve(SudokuPuzzle puzzle);
 }

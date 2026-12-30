@@ -84,16 +84,15 @@ internal class SudokuSolvingState
             .Select(rc => (rc, allowedValues[rc])).ToDictionary());
 
     /// <summary>
-    /// Ensures that the original <see cref="Puzzle"/> object matches the copied version
+    /// Ensures that the original <see cref="Puzzle"/> object matches the copied version.
+    /// Gets rid of unnecessary dictionary values (where the puzzle has the cell filled in)
     /// </summary>
     /// <param name="other"></param>
-    public void RestoreFrom(SudokuSolvingState other)
+    public void CopyFrom(SudokuSolvingState other)
     {
-        foreach ((int row, int column) in SudokuPuzzle.AllCells)
-        {
-            Puzzle[row, column] = other.Puzzle[row, column];
-            allowedValues = new(other.allowedValues);
-        }
+        Puzzle.CopyFrom(other.Puzzle);
+        allowedValues = SudokuPuzzle.AllCells.Where(rc => other.Puzzle[rc.row, rc.column] is null)
+            .Select(rc => (rc, other.allowedValues[rc])).ToDictionary();
     }
 
     private static int GetBitMapValue(int x) => x switch

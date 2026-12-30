@@ -77,6 +77,12 @@ public partial class SudokuPuzzle
         group.Select(cell => this[cell.row, cell.column]).OfType<int>()
             .GroupBy(val => val).Select(x => x.Count()).DefaultIfEmpty(0).Max() <= 1);
 
+    public void CopyFrom(SudokuPuzzle other)
+    {
+        foreach ((int row, int col, int? val) in other.AllCellValues)
+            this[row, col] = val;
+    }
+
     /// <summary>
     /// Create puzzle from string, using 1-9 or a space to represent a blank cell.
     /// Order is top row left-to-right, then second row, and so on.

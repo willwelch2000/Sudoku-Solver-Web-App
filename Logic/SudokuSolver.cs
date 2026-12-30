@@ -8,8 +8,15 @@ public partial class SudokuSolver : ISudokuSolver
     {
         if (puzzle.IsComplete())
             return true;
-        SudokuSolvingState state = new(puzzle);
-        return RecurseSolve(state);
+        // Only change original puzzle if successfully solved
+        SudokuPuzzle clone = puzzle.Clone();
+        SudokuSolvingState state = new(clone);
+        if (RecurseSolve(state))
+        {
+            puzzle.CopyFrom(clone);
+            return true;
+        }
+        return false;
     }
 
     private static bool RecurseSolve(SudokuSolvingState state)
@@ -38,7 +45,7 @@ public partial class SudokuSolver : ISudokuSolver
             state.Puzzle[guess.Row, guess.Column] = guess.Value;
             if (RecurseSolve(state))
                 return true;
-            state.RestoreFrom(backupState);
+            state.CopyFrom(backupState);
             state.RemoveOption(guess.Row, guess.Column, guess.Value);
         }
         return false;
